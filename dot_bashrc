@@ -1,0 +1,53 @@
+#
+# ~/.bashrc
+#
+
+# If not running interactively, don't do anything
+[[ $- != *i* ]] && return
+
+alias ls='ls --color=auto'
+alias grep='grep --color=auto'
+PS1='[\u@\h \W]\$ '
+
+# pnpm
+export PNPM_HOME="/home/posandu/.local/share/pnpm"
+case ":$PATH:" in
+  *":$PNPM_HOME:"*) ;;
+  *) export PATH="$PNPM_HOME:$PATH" ;;
+esac
+# pnpm end
+
+# starship
+eval "$(starship init bash)"
+export PATH="$HOME/.local/bin:$PATH"
+
+# fzf
+eval "$(fzf --bash)"
+
+# zoxide
+eval "$(zoxide init bash)"
+
+# bun
+export BUN_INSTALL="$HOME/.bun"
+export PATH="$BUN_INSTALL/bin:$PATH"
+
+#winapps
+export PATH="$PATH:/home/posandu/.local/bin/winapps-src/bin/"
+
+#other
+# Quick encrypted journal entry
+log() {
+    local filename="log_$(date +'%Y-%m-%d_%H-%M-%S').txt"
+    nano "$filename"
+    # Only encrypt if the file exists and has content
+    if [[ -f "$filename" ]] && [[ -s "$filename" ]]; then
+        echo "Encrypting..."
+        gpg -c "$filename" && rm "$filename"
+        echo "Encrypted: ${filename}.gpg"
+    else
+        # If file is empty or doesn't exist, clean up
+        rm -f "$filename"
+        echo "No entry made."
+    fi
+}
+
